@@ -678,10 +678,11 @@ tr.drag-over{background:#e8f4fd!important;outline:2px dashed var(--madera);}
     <button class="modal-x" onclick="document.getElementById('resumenModal').classList.remove('open')">✕</button>
     <div class="modal-title">📊 Resumen Mensual</div>
     <div class="modal-sub">Totales por punto — exporta a Excel</div>
+    <div style="font-size:.7rem;color:var(--gris4);margin-bottom:4px;">Atajo: elige mes y año (llena las fechas)</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
       <div>
         <label style="font-size:.72rem;font-weight:600;display:block;margin-bottom:4px;">Mes</label>
-        <select id="resMes" style="width:100%;padding:8px 10px;border:1.5px solid var(--gris2);border-radius:6px;font-family:'Inter',sans-serif;font-size:.83rem;background:var(--gris1);">
+        <select id="resMes" onchange="resPresetMes()" style="width:100%;padding:8px 10px;border:1.5px solid var(--gris2);border-radius:6px;font-family:'Inter',sans-serif;font-size:.83rem;background:var(--gris1);">
           <option value="1">Enero</option><option value="2">Febrero</option>
           <option value="3">Marzo</option><option value="4">Abril</option>
           <option value="5">Mayo</option><option value="6">Junio</option>
@@ -692,8 +693,38 @@ tr.drag-over{background:#e8f4fd!important;outline:2px dashed var(--madera);}
       </div>
       <div>
         <label style="font-size:.72rem;font-weight:600;display:block;margin-bottom:4px;">Año</label>
-        <input type="number" id="resAnio" value="2026" min="2024" max="2030"
+        <input type="number" id="resAnio" value="2026" min="2024" max="2030" onchange="resPresetMes()"
           style="width:100%;padding:8px 10px;border:1.5px solid var(--gris2);border-radius:6px;font-family:'Inter',sans-serif;font-size:.83rem;background:var(--gris1);">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <div>
+        <label style="font-size:.72rem;font-weight:600;display:block;margin-bottom:4px;">Desde</label>
+        <input type="date" id="resDesde" style="width:100%;padding:8px 10px;border:1.5px solid var(--gris2);border-radius:6px;font-family:'Inter',sans-serif;font-size:.83rem;background:var(--gris1);">
+      </div>
+      <div>
+        <label style="font-size:.72rem;font-weight:600;display:block;margin-bottom:4px;">Hasta</label>
+        <input type="date" id="resHasta" style="width:100%;padding:8px 10px;border:1.5px solid var(--gris2);border-radius:6px;font-family:'Inter',sans-serif;font-size:.83rem;background:var(--gris1);">
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <label style="font-size:.72rem;font-weight:600;">Puntos</label>
+        <span style="font-size:.7rem;"><a href="#" onclick="resTodosPuntos(true);return false;">Todos</a> · <a href="#" onclick="resTodosPuntos(false);return false;">Ninguno</a></span>
+      </div>
+      <div style="font-size:.68rem;font-weight:700;color:var(--gris4);margin:4px 0 2px;">QUINDÍO</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.78rem;">
+        <label><input type="checkbox" class="resPunto" value="autopista" checked> Autopista</label>
+        <label><input type="checkbox" class="resPunto" value="boquia" checked> Boquia</label>
+        <label><input type="checkbox" class="resPunto" value="tebaida" checked> La Tebaida</label>
+      </div>
+      <div style="font-size:.68rem;font-weight:700;color:var(--gris4);margin:8px 0 2px;">VALLE</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.78rem;">
+        <label><input type="checkbox" class="resPunto" value="km25" checked> Km 25</label>
+        <label><input type="checkbox" class="resPunto" value="km25_pan" checked> KM25 Panadería</label>
+        <label><input type="checkbox" class="resPunto" value="km18" checked> Km 18</label>
+        <label><input type="checkbox" class="resPunto" value="penon" checked> El Peñón</label>
+        <label><input type="checkbox" class="resPunto" value="colseguros" checked> Colseguros</label>
       </div>
     </div>
     <button class="btn btn-cerrar" onclick="exportarResumenMensual()" style="width:100%;margin-bottom:10px;">📥 Generar y descargar Excel</button>
@@ -1505,6 +1536,8 @@ document.getElementById('btnResumen').addEventListener('click', function(){
   var anio=parseInt(hoy.split('-')[0]);
   document.getElementById('resMes').value=mes;
   document.getElementById('resAnio').value=anio;
+  resPresetMes();
+  resTodosPuntos(true);
   document.getElementById('resumenStatus').textContent='';
   document.getElementById('resumenModal').classList.add('open');
 });
@@ -5059,26 +5092,39 @@ function exportarDetalleExcel(){
     }).catch(function(e){setSyncStatus('err','✗ Error');alert('Error: '+e.message);});
 }
 
-function exportarResumenMensual(){
+function resPresetMes(){
   var mes=parseInt(document.getElementById('resMes').value);
   var anio=parseInt(document.getElementById('resAnio').value);
+  if(!mes||!anio) return;
   var mesStr=String(mes).padStart(2,'0');
-  var desde=anio+'-'+mesStr+'-01';
-  var ultimoDia=new Date(anio,mes,0).getDate();
-  var hasta=anio+'-'+mesStr+'-'+String(ultimoDia).padStart(2,'0');
+  document.getElementById('resDesde').value=anio+'-'+mesStr+'-01';
+  document.getElementById('resHasta').value=anio+'-'+mesStr+'-'+String(new Date(anio,mes,0).getDate()).padStart(2,'0');
+}
+function resTodosPuntos(v){
+  Array.prototype.forEach.call(document.querySelectorAll('.resPunto'),function(c){c.checked=!!v;});
+}
+function exportarResumenMensual(){
+  var desde=document.getElementById('resDesde').value;
+  var hasta=document.getElementById('resHasta').value;
+  var status=document.getElementById('resumenStatus');
+  if(!desde||!hasta){status.textContent='⚠ Elige las fechas Desde y Hasta';return;}
+  if(desde>hasta){status.textContent='⚠ La fecha Desde no puede ser mayor que Hasta';return;}
+  var sel=[];
+  Array.prototype.forEach.call(document.querySelectorAll('.resPunto'),function(c){if(c.checked)sel.push(c.value);});
+  if(!sel.length){status.textContent='⚠ Selecciona al menos un punto';return;}
   var meses=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   var pN={autopista:'Autopista del Café',boquia:'Boquia, Salento',tebaida:'La Tebaida',km25:'Km 25, Dagua',km25_pan:'KM25 Panadería',km18:'Km 18, Cali',penon:'El Peñón, Cali',colseguros:'Colseguros (Aut.)'};
   var tN={manana:'Mañana',tarde:'Tarde',completo:'Completo'};
-  var status=document.getElementById('resumenStatus');
+  var periodo=desde+' a '+hasta;
   status.textContent='⟳ Cargando datos...';
   setSyncStatus('sync','⟳ Generando resumen...');
   sbGet('turnos_caja','fecha=gte.'+desde+'&fecha=lte.'+hasta+'&cerrado=eq.true&or=(eliminado.eq.false,eliminado.is.null)&order=fecha.asc,punto.asc,turno.asc')
     .then(function(turnos){
       cargarSheetJS(function(){
         var wb=XLSX.utils.book_new();
-        var puntos=Object.keys(pN);
+        var puntos=Object.keys(pN).filter(function(k){return sel.indexOf(k)>=0;});
         // Hoja resumen general
-        var resRows=[['Resumen '+meses[mes]+' '+anio,'','','','','','','','','',''],
+        var resRows=[['Resumen '+periodo+(sel.length<Object.keys(pN).length?' ('+puntos.map(function(k){return pN[k];}).join(', ')+')':''),'','','','','','','','','',''],
           ['Punto','Días activos','Total Ventas','Gastos','Datáfono','Transferencia','Descuentos','Rappi','Total Entregado','Faltantes','Sobrantes']];
         var totGen={tv:0,gas:0,dat:0,tra:0,desc:0,rap:0,ent:0,falt:0,sobr:0};
         puntos.forEach(function(punto){
@@ -5105,7 +5151,7 @@ function exportarResumenMensual(){
         puntos.forEach(function(punto){
           var tp=turnos.filter(function(t){return t.punto===punto;});
           if(!tp.length) return;
-          var rows=[['Detalle '+pN[punto]+' — '+meses[mes]+' '+anio],
+          var rows=[['Detalle '+pN[punto]+' — '+periodo],
             ['Fecha','Turno','Cajero','Auxiliar','Ventas','Gastos','Datáfono','Transferencia','Descuentos','Rappi','Ef.Entregar','Entregado','Diferencia','Observaciones']];
           var tot={tv:0,gas:0,dat:0,tra:0,desc:0,rap:0,ent:0,falt:0,sobr:0};
           tp.forEach(function(t){
@@ -5123,8 +5169,9 @@ function exportarResumenMensual(){
           ws['!cols']=[{wch:12},{wch:10},{wch:16},{wch:16},{wch:14},{wch:12},{wch:12},{wch:14},{wch:12},{wch:12},{wch:14},{wch:12},{wch:12},{wch:30}];
           XLSX.utils.book_append_sheet(wb,ws,pN[punto]);
         });
-        XLSX.writeFile(wb,'LaVaca_Resumen_'+meses[mes]+'_'+anio+'.xlsx');
-        status.textContent='✅ Descargado: LaVaca_Resumen_'+meses[mes]+'_'+anio+'.xlsx';
+        var fnom='LaVaca_Resumen_'+desde+'_a_'+hasta+(sel.length<Object.keys(pN).length?'_'+sel.length+'puntos':'')+'.xlsx';
+        XLSX.writeFile(wb,fnom);
+        status.textContent='✅ Descargado: '+fnom;
         setSyncStatus('ok','✓ Excel generado');
       });
     }).catch(function(e){status.textContent='❌ Error: '+e.message;setSyncStatus('err','✗ Error');});
